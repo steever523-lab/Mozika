@@ -24,10 +24,12 @@
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; transition: 0.3s; }
         
-        .app-header { display: flex; align-items: center; padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+        .app-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+        .header-left { display: flex; align-items: center; }
         .burger-btn { background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; margin-right: 15px; }
         .logo-text { font-weight: 800; font-size: 1.2rem; letter-spacing: 1px; color: var(--text); display:flex; align-items:center; gap:5px;}
         .clef { color: var(--primary); font-size: 1.4rem; }
+        
         .page-container { flex: 1; overflow-y: auto; padding-bottom: 20px; }
         
         .sidebar { position: fixed; top: 0; left: -260px; width: 260px; height: 100%; background: var(--surface); z-index: 3000; transition: 0.3s ease; padding: 20px; box-shadow: 5px 0 15px rgba(0,0,0,0.3); display: flex; flex-direction: column; border-right: 1px solid var(--border); }
@@ -39,7 +41,7 @@
 
         .section-title { font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 1.5px; margin: 20px 20px 12px; }
         .card { background: var(--surface); border-radius: 16px; padding: 18px; margin: 0 15px 12px; border: 1px solid var(--border); }
-        .comp-box { background: rgba(255,255,255,0.03); border-radius: 12px; padding: 12px; margin-bottom: 10px; border: 1px solid transparent; cursor: pointer; }
+        .comp-box { background: rgba(255,255,255,0.03); border-radius: 12px; padding: 12px; margin-bottom: 10px; border: 1px solid transparent; cursor: pointer; display:flex; justify-content:space-between; align-items:center; }
         .comp-box.active { border-color: var(--primary); background: rgba(79, 70, 229, 0.08); }
         .box-label { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; color: var(--primary); display: block; margin-bottom: 8px; }
         .chord-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 30px; }
@@ -61,24 +63,31 @@
         .btn-primary { background: var(--primary); color: var(--bg); }
         .btn-danger { background: var(--danger); color: white; }
         .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .icon-btn { background: none; border: none; color: var(--text); font-size: 1.2rem; cursor: pointer; padding: 5px; }
         
         .overlay { position: fixed; inset: 0; background: var(--bg); z-index: 4000; display: none; padding: 20px; overflow-y: auto; }
         .overlay.active { display: block; }
         .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
         .circle-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--danger); border: none; color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; }
         
-        /* Menu trois points */
         .menu-dots { cursor: pointer; font-size: 1.2rem; color: var(--text-dim); }
         .action-menu { position: absolute; top: 50px; right: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: none; z-index: 5000; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
         .action-menu.active { display: block; }
         .action-menu button { background: none; border: none; color: var(--text); width: 100%; text-align: left; padding: 10px; font-size: 0.85rem; cursor: pointer; }
+        
+        .add-pl-btn { background: var(--accent); color: white; border: none; width: 50px; height: 50px; border-radius: 50%; font-size: 1.5rem; cursor: pointer; position: fixed; bottom: 20px; right: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 1000; }
     </style>
 </head>
 <body>
 
     <header class="app-header">
-        <button class="burger-btn" onclick="toggleSidebar()">☰</button>
-        <div class="logo-text"><span class="clef">𝄞</span>MOZIKA</div>
+        <div class="header-left">
+            <button class="burger-btn" onclick="toggleSidebar()">☰</button>
+            <div class="logo-text"><span class="clef">𝄞</span>MOZIKA</div>
+        </div>
+        <div id="header-right-studio" style="display:none">
+            <button class="icon-btn" onclick="saveCompoPrompt()">💾</button>
+        </div>
     </header>
 
     <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
@@ -100,8 +109,18 @@
         <div id="studio" class="page active">
             <div class="section-title" data-translate="composition">Composition</div>
             <div style="padding: 0 15px">
-                <div id="zone-verse" class="comp-box active" onclick="setActive('verse')"><span class="box-label" data-translate="verse">Couplet</span><div id="list-verse" class="chord-list"></div></div>
-                <div id="zone-chorus" class="comp-box" onclick="setActive('chorus')"><span class="box-label" data-translate="chorus">Refrain</span><div id="list-chorus" class="chord-list"></div></div>
+                <div id="zone-verse" class="comp-box active" onclick="setActive('verse')">
+                    <div>
+                        <span class="box-label" data-translate="verse">Couplet</span>
+                        <div id="list-verse" class="chord-list"></div>
+                    </div>
+                </div>
+                <div id="zone-chorus" class="comp-box" onclick="setActive('chorus')">
+                    <div>
+                        <span class="box-label" data-translate="chorus">Refrain</span>
+                        <div id="list-chorus" class="chord-list"></div>
+                    </div>
+                </div>
                 <div class="keyboard">
                     <button class="key" onclick="addDeg(1)">I</button><button class="key" onclick="addDeg(2)">II</button><button class="key" onclick="addDeg(3)">III</button><button class="key" onclick="addDeg(4)">IV</button>
                     <button class="key" onclick="addDeg(5)">V</button><button class="key" onclick="addDeg(6)">VI</button><button class="key" onclick="addDeg(7)">VII</button>
@@ -129,7 +148,7 @@
                         <option value="major" data-translate="major">Majeure</option>
                         <option value="minorNatural" data-translate="minor">Mineure</option>
                         <option value="pentaMajor">Penta Majeure</option>
-                        <option value="pentaMinor">Penta Mineure</option>
+                        <option value="pentaMinor">Penta Minor</option>
                         <option value="blues">Blues</option>
                         <option value="phrygian">Phrygien</option>
                         <option value="lydian">Lydien</option>
@@ -139,9 +158,16 @@
             </div>
         </div>
 
-        <div id="library" class="page"><div class="section-title" data-translate="library">Ma Bibliothèque</div><div id="libList"></div></div>
+        <div id="library" class="page">
+            <div class="section-title" data-translate="library">Ma Bibliothèque</div>
+            <div id="libList"></div>
+        </div>
         
-        <div id="playlists" class="page"><div class="section-title" data-translate="setlists">Setlists</div><div id="playlistList"></div></div>
+        <div id="playlists" class="page">
+            <div class="section-title" data-translate="setlists">Setlists</div>
+            <div id="playlistList"></div>
+            <button class="add-pl-btn" onclick="createNewPlaylistPrompt()">+</button>
+        </div>
 
         <div id="settings-page" class="page">
             <div class="section-title" data-translate="configuration">Configuration</div>
@@ -179,15 +205,16 @@
 
     <div id="overlayMain" class="overlay">
         <div class="header-actions">
-            <div style="font-size: 0.7rem; font-weight: 800; color: var(--accent);">VUE PERFORMANCE</div>
+            <div id="overlayTitle" style="font-size: 0.7rem; font-weight: 800; color: var(--accent);">VUE PERFORMANCE</div>
             <div style="display:flex; gap: 15px; align-items:center">
-                <div class="menu-dots" onclick="toggleActionMenu()">⋮</div>
+                <div id="overlayMenuDots" class="menu-dots" onclick="toggleActionMenu()">⋮</div>
                 <button class="circle-btn" onclick="closeOverlay('overlayMain')">✕</button>
             </div>
         </div>
         <div id="actionMenu" class="action-menu">
             <button onclick="renameSong()">✏️ <span data-translate="rename">Renommer</span></button>
             <button onclick="shareWhatsApp()">📱 WhatsApp</button>
+            <button onclick="deleteSongAction()">🗑️ Supprimer</button>
         </div>
         <div id="overlayContent"></div>
     </div>
@@ -308,6 +335,10 @@
         const activeLink = document.querySelector(`[onclick="nav('${id}')"]`);
         if(activeLink) activeLink.classList.add('active');
         toggleSidebar();
+        
+        // Afficher/cacher le bouton sauvegarder du header
+        document.getElementById('header-right-studio').style.display = (id === 'studio') ? 'block' : 'none';
+        
         if(id === 'library') renderLib();
         if(id === 'playlists') renderPlaylists();
     }
@@ -367,7 +398,7 @@
         let html = '';
         NOTES.forEach(n => {
             const chords = getChords(n, scale);
-            html += `<div class="card clickable" onclick="saveCompo('${n}','${scale}')" style="display:flex; align-items:center; justify-content:space-between; cursor:pointer">
+            html += `<div class="card clickable" onclick="saveCompoPromptManual('${n}','${scale}')" style="display:flex; align-items:center; justify-content:space-between; cursor:pointer">
                 <div><b style="color:var(--accent); font-size:1.1rem">${getNoteName(NOTES.indexOf(n))}</b></div>
                 <div style="text-align:right; font-size:0.7rem; opacity:0.8">V: ${composition.verse.map(d=>chords[d-1]).join(' ')}<br>C: ${composition.chorus.map(d=>chords[d-1]).join(' ')}</div>
             </div>`;
@@ -375,15 +406,35 @@
         container.innerHTML = html;
     }
     
-    function saveCompo(root, scale) { const t = prompt("Titre :"); if(t) { favs.push({id:Date.now(), title:t, root, scale, verse:[...composition.verse], chorus:[...composition.chorus], capo:0}); save(); nav('library'); } }
+    function saveCompoPrompt() {
+        if (!composition.verse.length && !composition.chorus.length) { alert("Composition vide"); return; }
+        const t = prompt("Titre :");
+        if(t) { 
+            const root = NOTES[0]; // C par défaut
+            const scale = document.getElementById('scaleType').value;
+            favs.push({id:Date.now(), title:t, root, scale, verse:[...composition.verse], chorus:[...composition.chorus], capo:0}); 
+            save(); 
+            clearCurrent();
+            nav('library'); 
+        }
+    }
+    
+    function saveCompoPromptManual(root, scale) {
+        const t = prompt("Titre :");
+        if(t) { 
+            favs.push({id:Date.now(), title:t, root, scale, verse:[...composition.verse], chorus:[...composition.chorus], capo:0}); 
+            save(); 
+            clearCurrent();
+            nav('library'); 
+        }
+    }
 
     // --- LIBRARY ---
     function renderLib() {
         document.getElementById('libList').innerHTML = favs.map(f => `
-            <div class="card clickable" onclick="openEditor(${f.id})" style="cursor:pointer">
-                <div style="display:flex; justify-content:space-between; align-items:center">
-                    <div><b>${f.title}</b><br><small style="opacity:0.5">${getNoteName(NOTES.indexOf(f.root))} ${f.scale}</small></div>
-                </div>
+            <div class="card clickable" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center">
+                <div onclick="openEditor(${f.id})" style="flex:1"><b>${f.title}</b><br><small style="opacity:0.5">${getNoteName(NOTES.indexOf(f.root))} ${f.scale}</small></div>
+                <button class="icon-btn" onclick="showPlaylistSelector(${f.id})">➕</button>
             </div>`).join('') || "<div style='text-align:center; margin-top:20px; color:var(--text-dim)'>Vide</div>";
     }
 
@@ -399,6 +450,9 @@
 
         let liveUI = ''; if(pid) { const p = playlists.find(x => x.id === pid); const idx = p.songs.indexOf(id); liveUI = `<div class="live-nav" style="display:flex; gap:10px; margin-top:25px; padding-top:20px; border-top:1px solid var(--border);"><button class="live-btn" style="flex:1; padding:15px; border-radius:12px; background:var(--surface); border:1px solid var(--border); color:white; font-weight:700; font-size:0.8rem; cursor:pointer" onclick="openEditor(${p.songs[idx-1]}, ${pid})" ${idx === 0 ? 'disabled' : ''}>◀</button><button class="live-btn" style="flex:1; padding:15px; border-radius:12px; background:var(--surface); border:1px solid var(--border); color:white; font-weight:700; font-size:0.8rem; cursor:pointer" onclick="openEditor(${p.songs[idx+1]}, ${pid})" ${idx === p.songs.length-1 ? 'disabled' : ''}>▶</button></div>`; }
 
+        document.getElementById('overlayTitle').textContent = "VUE PERFORMANCE";
+        document.getElementById('overlayMenuDots').style.display = 'block';
+        
         document.getElementById('overlayContent').innerHTML = `
             <div style="text-align:center; margin-bottom:15px">
                 <h1 style="margin:0; font-size:1.3rem">${f.title}</h1>
@@ -420,7 +474,6 @@
                 <div style="flex:1"><label class="box-label">Transposer</label><div style="display:flex; gap:5px"><button class="btn-main btn-outline" onclick="transpose(${id},-1)">-</button><button class="btn-main btn-outline" onclick="transpose(${id},1)">+</button></div></div>
             </div>
             ${liveUI}
-            <button onclick="deleteSong(${id})" style="width:100%; margin-top:30px; background:none; border:none; color:var(--danger); font-size:0.65rem; font-weight:700; cursor:pointer">SUPPRIMER</button>
         `;
         document.getElementById('overlayMain').classList.add('active');
     }
@@ -440,8 +493,21 @@
         window.open(`whatsapp://send?text=${encodeURIComponent(message)}`);
         toggleActionMenu();
     }
+    function deleteSongAction() {
+        deleteSong(currentSongId);
+        toggleActionMenu();
+    }
 
     // --- PLAYLISTS ---
+    function createNewPlaylistPrompt() {
+        const n = prompt("Nom de la setlist :");
+        if(n) {
+            playlists.push({id: Date.now(), name: n, songs: []});
+            save();
+            renderPlaylists();
+        }
+    }
+
     function renderPlaylists() {
         document.getElementById('playlistList').innerHTML = playlists.map(p => `
             <div class="card">
@@ -462,9 +528,12 @@
     }
 
     function showPlaylistSelector(sid) {
-        let html = `<div class="section-title">Ajouter à une Setlist</div>`;
-        playlists.forEach(p => { html += `<div class="card clickable" onclick="toggleInPlaylist(${p.id}, ${sid})" style="cursor:pointer"><b>${p.name}</b><span style="float:right">${p.songs.includes(sid) ? '✅' : '➕'}</span></div>`; });
-        html += `<div class="section-title">Nouvelle Liste</div><div style="padding:0 15px"><input type="text" id="newPL" placeholder="Nom..."><button onclick="createNewList(${sid})" class="btn-main btn-primary">CRÉER</button></div>`;
+        document.getElementById('overlayTitle').textContent = "AJOUTER À UNE SETLIST";
+        document.getElementById('overlayMenuDots').style.display = 'none';
+        
+        let html = `<div class="section-title">Setlists</div>`;
+        playlists.forEach(p => { html += `<div class="card clickable" onclick="toggleInPlaylist(${p.id}, ${sid})" style="cursor:pointer; display:flex; justify-content:space-between"><b>${p.name}</b><span>${p.songs.includes(sid) ? '✅' : '➕'}</span></div>`; });
+        html += `<div class="section-title">Nouvelle Setlist</div><div style="padding:0 15px"><input type="text" id="newPL" placeholder="Nom..."><button onclick="createNewList(${sid})" class="btn-main btn-primary">CRÉER</button></div>`;
         document.getElementById('overlayContent').innerHTML = html; document.getElementById('overlayMain').classList.add('active');
     }
 
